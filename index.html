@@ -91,6 +91,11 @@
             <div class="label">Pixel Ratio</div>
             <div class="value" id="dpr">1</div>
         </div>
+
+        <div class="card">
+            <div class="label">Aspect Ratio</div>
+            <div class="value" id="ar">0:0</div>
+        </div>
         
         <div class="card" style="grid-column: 1 / -1;">
             <div class="label">User Agent</div>
@@ -99,18 +104,62 @@
     </div>
 
     <script>
+        function gcd(a, b) {
+            return b === 0 ? a : gcd(b, a % b);
+        }
+
+        function getCommonRatio(width, height) {
+            const ratio = width / height;
+            const commonRatios = [
+                { name: "21:9", value: 21/9 },
+                { name: "19.5:9", value: 19.5/9 },
+                { name: "18:9", value: 18/9 },
+                { name: "16:10", value: 16/10 },
+                { name: "16:9", value: 16/9 },
+                { name: "4:3", value: 4/3 },
+                { name: "1:1", value: 1/1 },
+                { name: "3:4", value: 3/4 },
+                { name: "9:16", value: 9/16 },
+                { name: "9:18", value: 9/18 },
+                { name: "9:19.5", value: 9/19.5 },
+                { name: "9:21", value: 9/21 }
+            ];
+
+            let closest = commonRatios[0];
+            let minDiff = Math.abs(ratio - closest.value);
+
+            for (let i = 1; i < commonRatios.length; i++) {
+                const diff = Math.abs(ratio - commonRatios[i].value);
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    closest = commonRatios[i];
+                }
+            }
+
+            if (minDiff / ratio < 0.05) {
+                return closest.name;
+            }
+
+            const common = gcd(width, height);
+            return (width / common) + ":" + (height / common);
+        }
+
         function updateStats() {
             document.getElementById('vw').textContent = window.innerWidth;
             document.getElementById('vh').textContent = window.innerHeight;
             
-            document.getElementById('sw').textContent = screen.width;
-            document.getElementById('sh').textContent = screen.height;
+            const sw = screen.width;
+            const sh = screen.height;
+            document.getElementById('sw').textContent = sw;
+            document.getElementById('sh').textContent = sh;
             
             document.getElementById('ow').textContent = window.outerWidth;
             document.getElementById('oh').textContent = window.outerHeight;
             
             document.getElementById('dpr').textContent = window.devicePixelRatio.toFixed(2);
             document.getElementById('ua').textContent = navigator.userAgent;
+
+            document.getElementById('ar').textContent = getCommonRatio(sw, sh);
         }
 
         window.addEventListener('resize', updateStats);
